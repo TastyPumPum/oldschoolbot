@@ -1,6 +1,6 @@
 {
-	"hash": "556e66d08631585335ae44253922a75b",
-	"date": "2026-11-30T21:33:46.263Z",
+	"hash": "57423a14195e917e0525c296a1d41c63",
+	"date": "2026-12-04T11:45:00.347Z",
 	"data": [
 		{
 			"name": "activities",
@@ -474,11 +474,22 @@
 			"subOptions": []
 		},
 		{
+			"name": "sail",
+			"desc": "Send your minion on a Sailing activity.",
+			"examples": ["/sail port_tasks type:Courier tasks"],
+			"subOptions": ["barracuda_trial", "deep_sea_trawling", "port_tasks", "sea_charting", "shipwreck_salvaging"]
+		},
+		{
 			"name": "sell",
 			"desc": "Sell items from your bank for GP or exchange eligible items for rewards.",
 			"examples": ["/sell items:10k trout, 5 coal"],
 			"flags": ["minion"],
 			"subOptions": []
+		},
+		{
+			"name": "ship",
+			"desc": "Manage your Sailing ship.",
+			"subOptions": ["clam", "install", "install_part", "rename", "select", "sort_salvage", "status", "view"]
 		},
 		{
 			"name": "simulate",
