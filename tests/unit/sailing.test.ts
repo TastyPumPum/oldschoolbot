@@ -7,8 +7,11 @@ import { BarracudaTrialById, getTempleIronmanTrialXPHour } from '@/lib/skilling/
 import { rollOceanEncounters } from '@/lib/skilling/skills/sailing/encounters.js';
 import { SailingFacilitiesById } from '@/lib/skilling/skills/sailing/facilities.js';
 import {
+	getSeaChartingCompletionBonusesForTask,
+	getSeaChartingCompletionGroupTasks,
 	seaChartingCompletionBonuses,
 	seaChartingTaskById,
+	seaChartingTasks,
 	userCanDoSeaChartingTask
 } from '@/lib/skilling/skills/sailing/seaCharting.js';
 import { getTrawlingCatchChance, TrawlingNetById, TrawlingShoalById } from '@/lib/skilling/skills/sailing/trawling.js';
@@ -44,6 +47,31 @@ describe('Sailing', () => {
 		expect(userCanDoSeaChartingTask(user, seaChartingTaskById.get(170)!, 'sloop')).toBe(false);
 		expect(userCanDoSeaChartingTask(user, seaChartingTaskById.get(39)!, 'sloop')).toBe(true);
 		expect(seaChartingCompletionBonuses.find(bonus => bonus.sea === 'Mythic Sea')!.xp).toBe(4430);
+	});
+	test('Bonus charts cannot substitute for ordinary sea charting tasks', () => {
+		const kharidianSea = seaChartingCompletionBonuses.find(bonus => bonus.sea === 'Kharidian Sea')!;
+		expect(
+			getSeaChartingCompletionGroupTasks(kharidianSea)
+				.map(task => task.id)
+				.sort((a, b) => a - b)
+		).toEqual([7, 14, 15, 16, 357]);
+		for (const id of [11, 12, 13]) {
+			expect(getSeaChartingCompletionBonusesForTask(seaChartingTaskById.get(id)!)).not.toContain(kharidianSea);
+		}
+		const bonusCurrents = seaChartingCompletionBonuses.find(bonus => bonus.sea === 'Bonus Currents')!;
+		expect(
+			getSeaChartingCompletionGroupTasks(bonusCurrents)
+				.map(task => task.id)
+				.sort((a, b) => a - b)
+		).toEqual([3, 9, 13, 20, 24, 28, 327]);
+	});
+	test('Every charting task belongs to exactly one completion group with an accurate task count', () => {
+		for (const task of seaChartingTasks) {
+			expect(getSeaChartingCompletionBonusesForTask(task)).toHaveLength(1);
+		}
+		for (const bonus of seaChartingCompletionBonuses) {
+			expect(getSeaChartingCompletionGroupTasks(bonus)).toHaveLength(bonus.taskCount);
+		}
 	});
 	test('Installed sails determine trimming XP, including catcher penalties', () => {
 		for (const sails of Object.keys(sailTrimXP) as (keyof typeof sailTrimXP)[]) {

@@ -1,7 +1,13 @@
 import { Prisma, type UserShip } from '@/prisma/main.js';
 import type { BarracudaTrialsProgress } from '@/lib/skilling/skills/sailing/barracudaTrials.js';
 import type { SailingFacilityId } from '@/lib/skilling/skills/sailing/facilities.js';
-import type { StoredSalvage } from '@/lib/skilling/skills/sailing/salvaging.js';
+import {
+	addStoredSalvage,
+	removeStoredSalvage,
+	type SalvagingShipwreckId,
+	SalvagingShipwrecks,
+	type StoredSalvage
+} from '@/lib/skilling/skills/sailing/salvaging.js';
 import {
 	getDefaultShipParts,
 	normaliseShipParts,
@@ -144,10 +150,10 @@ export async function updateUpgradesBank(userID: string, updates: Partial<Sailin
 	});
 }
 
-export async function updateConfiguredShip(
+async function mutateConfiguredShip<T>(
 	userID: string,
 	shipType: SailingShipType,
-	updates: Partial<SailingConfiguredShip>
+	mutate: (ship: SailingConfiguredShip) => { updates: Partial<SailingConfiguredShip>; result: T }
 ) {
 	return runSerializableShipUpdate(async tx => {
 		const ship = await getOrCreateUserShipWithClient(tx, userID);
@@ -156,7 +162,8 @@ export async function updateConfiguredShip(
 		const currentShip = currentShips[shipType] ?? {
 			parts: getDefaultShipParts(shipType)
 		};
-		return tx.userShip.update({
+		const { updates, result } = mutate(currentShip);
+		const updatedShip = await tx.userShip.update({
 			where: { user_id: userID },
 			data: {
 				upgrades_bank: {
@@ -171,7 +178,56 @@ export async function updateConfiguredShip(
 				}
 			}
 		});
+		return { ship: updatedShip, result };
 	});
+}
+
+export async function updateConfiguredShip(
+	userID: string,
+	shipType: SailingShipType,
+	updates: Partial<SailingConfiguredShip>
+) {
+	const { ship } = await mutateConfiguredShip(userID, shipType, () => ({ updates, result: undefined }));
+	return ship;
+}
+
+export async function addShipSalvage(
+	userID: string,
+	shipType: SailingShipType,
+	shipwreck: SalvagingShipwreckId,
+	quantity: number
+) {
+	const { ship } = await mutateConfiguredShip(userID, shipType, currentShip => ({
+		updates: { salvage: addStoredSalvage(currentShip.salvage ?? {}, shipwreck, quantity) },
+		result: undefined
+	}));
+	return ship;
+}
+
+export async function consumeStoredSalvage(
+	userID: string,
+	shipType: SailingShipType,
+	salvageType?: SalvagingShipwreckId,
+	quantityInput?: number
+) {
+	const { result } = await mutateConfiguredShip(userID, shipType, currentShip => {
+		const stored = currentShip.salvage ?? {};
+		const salvageToSort = SalvagingShipwrecks.filter(shipwreck => !salvageType || shipwreck.id === salvageType)
+			.map(
+				shipwreck =>
+					[
+						shipwreck.id,
+						Math.min(quantityInput ?? stored[shipwreck.id] ?? 0, stored[shipwreck.id] ?? 0)
+					] as const
+			)
+			.filter(([, quantity]) => quantity > 0);
+		let nextStored = stored;
+		for (const [shipwreck, quantity] of salvageToSort) {
+			nextStored = removeStoredSalvage(nextStored, shipwreck, quantity);
+		}
+		return { updates: { salvage: nextStored }, result: salvageToSort };
+	});
+	return result;
 }
 
 export function snapshotShip(ship: UserShip): SailingShipSnapshot {

@@ -14,13 +14,13 @@ import {
 import { canGainSailingXP } from '@/lib/skilling/skills/sailing/sailingXPUnlock.js';
 import {
 	formatStoredSalvage,
-	removeStoredSalvage,
 	SalvagingShipwreckById,
 	type SalvagingShipwreckId,
 	SalvagingShipwrecks
 } from '@/lib/skilling/skills/sailing/salvaging.js';
 import { getSeaChartingProgress } from '@/lib/skilling/skills/sailing/seaCharting.js';
 import {
+	consumeStoredSalvage,
 	getActiveShipType,
 	getBarracudaTrialsProgress,
 	getClamItem,
@@ -122,6 +122,7 @@ function getNextShipAction(user: MUser, activeShipType: string) {
 
 export const shipCommand = defineCommand({
 	name: 'ship',
+	flags: ['REQUIRES_LOCK'],
 	description: 'Manage your Sailing ship.',
 	options: [
 		{
@@ -343,7 +344,6 @@ export const shipCommand = defineCommand({
 		if (options.sort_salvage) {
 			if (await user.minionIsBusy()) return `${user.minionName} is busy.`;
 
-			const stored = getStoredSalvage(ship, activeShipType);
 			const salvageType = options.sort_salvage.type as SalvagingShipwreckId | undefined;
 			const quantityInput = options.sort_salvage.quantity;
 
@@ -351,30 +351,19 @@ export const shipCommand = defineCommand({
 				return 'Choose a salvage type when sorting a specific quantity.';
 			}
 
-			const entries = salvageType
-				? [
-						[
-							salvageType,
-							Math.min(quantityInput ?? stored[salvageType] ?? 0, stored[salvageType] ?? 0)
-						] as const
-					]
-				: SalvagingShipwrecks.map(shipwreck => [shipwreck.id, stored[shipwreck.id] ?? 0] as const);
-
-			const salvageToSort = entries.filter(([, quantity]) => quantity > 0);
+			const salvageToSort = await consumeStoredSalvage(user.id, activeShipType, salvageType, quantityInput);
 			if (salvageToSort.length === 0) {
 				return salvageType
 					? `You don't have any ${SalvagingShipwreckById.get(salvageType)?.salvageName ?? 'salvage'} stored.`
 					: "You don't have any stored salvage to sort.";
 			}
 
-			let nextStored = stored;
 			let xpReceived = 0;
 			const loot = new Bank();
 			const sortedParts: string[] = [];
 			for (const [shipwreckId, quantity] of salvageToSort) {
 				const shipwreck = SalvagingShipwreckById.get(shipwreckId);
 				if (!shipwreck) continue;
-				nextStored = removeStoredSalvage(nextStored, shipwreckId, quantity);
 				xpReceived += quantity * shipwreck.sortingXP;
 				loot.add(shipwreck.lootTable.roll(quantity));
 				sortedParts.push(`${quantity.toLocaleString()}x ${shipwreck.salvageName}`);
@@ -388,7 +377,6 @@ export const shipCommand = defineCommand({
 				loot.remove('Soup', soupQuantity - 1);
 			}
 
-			await updateConfiguredShip(user.id, activeShipType, { salvage: nextStored });
 			const xpRes = await user.addXP({
 				skillName: 'sailing',
 				amount: xpReceived

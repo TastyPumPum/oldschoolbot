@@ -145,6 +145,8 @@ Ships have OSRS-style structural parts. Rafts have a hull, helm, and mast with s
 
 Each user starts with the Pandemonium raft. `/ship select` buys an unlocked skiff or sloop when needed, chooses the active ship, and Sailing commands use that active ship's structural parts, facilities, and stored salvage.
 
+Use `/craft name:Linen yarn` to spin flax into yarn, then `/craft name:Bolt of linen` to weave two yarn into each bolt. Both recipes require 12 Crafting.
+
 Supported ship types:
 
 - Raft - 1 Sailing, 1 facility hotspot, no keel, no Barracuda Trials.

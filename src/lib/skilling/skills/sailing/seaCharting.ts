@@ -33,7 +33,7 @@ export const seaChartingTaskRequiredQuest: Partial<Record<SeaChartingTaskType, Q
 };
 
 const rawSeaChartingTasks = [
-	'0,1,Generic,Bay of Sarim,Ardent Ocean;1,1,Generic,Bay of Sarim,Ardent Ocean;2,1,Spyglass,Bay of Sarim,Bonus charts;4,1,Generic,Bay of Sarim,Ardent Ocean;5,1,Generic,Bay of Sarim,Ar',
+	'0,1,Generic,Bay of Sarim,Ardent Ocean;1,1,Generic,Bay of Sarim,Ardent Ocean;2,1,Spyglass,Bay of Sarim,Ardent Ocean;4,1,Generic,Bay of Sarim,Ardent Ocean;5,1,Generic,Bay of Sarim,Ar',
 	'dent Ocean;6,1,Generic,Mudskipper Sound,Ardent Ocean;7,1,Generic,Kharidian Sea,Ardent Ocean;8,1,Generic,Mudskipper Sound,Ardent Ocean;10,1,Spyglass,Mudskipper Sound,Ardent Ocean;14',
 	',1,Spyglass,Kharidian Sea,Ardent Ocean;15,1,Generic,Kharidian Sea,Ardent Ocean;16,1,Generic,Kharidian Sea,Ardent Ocean;17,1,Generic,Lumbridge Basin,Ardent Ocean;18,1,Generic,Lumbri',
 	'dge Basin,Ardent Ocean;19,1,Spyglass,Lumbridge Basin,Ardent Ocean;21,1,Generic,Rimmington Strait,Ardent Ocean;22,1,Generic,Rimmington Strait,Ardent Ocean;23,1,Spyglass,Rimmington S',
@@ -70,7 +70,7 @@ const rawSeaChartingTasks = [
 	"292,12,Crate,Wyrm's Waters,Shrouded Ocean;293,12,Crate,The Skullhorde,Shrouded Ocean;294,12,Crate,The Everdeep,Shrouded Ocean;295,12,Crate,Sapphire Sea,Shrouded Ocean;331,12,Crate,",
 	"Great Sound,Bonus charts;332,12,Crate,Pilgrims' Passage,Western Ocean;333,12,Crate,Litus Lucis,Western Ocean;334,12,Crate,Piscatoris Sea,Western Ocean;335,12,Crate,Moonshadow,Weste",
 	"rn Ocean;354,12,Crate,Sunset Bay,Sunset Ocean;355,12,Crate,Misty Sea,Sunset Ocean;356,12,Crate,Dusk's Maw,Sunset Ocean;3,22,Current,Bay of Sarim,Bonus charts;9,22,Current,Mudskippe",
-	'r Sound,Bonus charts;13,22,Current,Kharidian Sea,Bonus charts;20,22,Current,Lumbridge Basin,Bonus charts;24,22,Current,Rimmington Strait,Ardent Ocean;28,22,Current,Catherby Bay,Bon',
+	'r Sound,Bonus charts;13,22,Current,Kharidian Sea,Bonus charts;20,22,Current,Lumbridge Basin,Bonus charts;24,22,Current,Rimmington Strait,Bonus charts;28,22,Current,Catherby Bay,Bon',
 	'us charts;32,22,Current,Brimhaven Passage,Ardent Ocean;37,22,Current,Strait of Khazard,Ardent Ocean;68,22,Current,The Simian Sea,Ardent Ocean;69,22,Current,The Simian Sea,Ardent Oc',
 	'ean;70,22,Current,Kharazi Strait,Ardent Ocean;71,22,Current,Red Reef,Unquiet Ocean;73,22,Current,Sea of Shells,Unquiet Ocean;75,22,Current,The Lonely Sea,Unquiet Ocean;130,22,Curre',
 	"nt,Feldip Gulf,Ardent Ocean;133,22,Current,Soul Bay,Shrouded Ocean;147,22,Current,Western Gate,Shrouded Ocean;174,22,Current,Pilgrims' Passage,Western Ocean;175,22,Current,Gulf of ",
@@ -121,9 +121,9 @@ const rawSeaChartingTasks = [
 
 const rawSeaChartingCompletionBonuses = [
 	'Ardent Ocean,Kharidian Sea,5,190;Ardent Ocean,Bay of Sarim,5,190;Ardent Ocean,Lumbridge Basin,3,190;Ardent Ocean,Mudskipper Sound,3,190;Ardent Ocean,Rimmington Strait,3,190;Ardent ',
-	'Ocean,Catherby Bay,4,270;Ardent Ocean,Brimhaven Passage,4,510;Ardent Ocean,Strait of Khazard,6,510;Ardent Ocean,Feldip Gulf,3,510;Ardent Ocean,The Simian Sea,4,510;Ardent Ocean,Kha',
+	'Ocean,Catherby Bay,4,270;Ardent Ocean,Brimhaven Passage,4,510;Ardent Ocean,Strait of Khazard,6,510;Ardent Ocean,Feldip Gulf,3,510;Ardent Ocean,The Simian Sea,5,510;Ardent Ocean,Kha',
 	"razi Strait,6,590;Ardent Ocean,The Storm Tempor,4,590;Ardent Ocean,Gu'tanoth Bay,4,1710;Ardent Ocean,Oo'glog Channel,5,1710;Ardent Ocean,Arrow Passage,5,1710;Ardent Ocean,Menaphite",
-	" Sea,5,1710;Unquiet Ocean,Red Reef,5,1710;Unquiet Ocean,Anglerfish's Light,4,1710;Unquiet Ocean,Bay of Elidinis,5,1710;Unquiet Ocean,Pearl Bank,4,1710;Unquiet Ocean,The Lonely Sea,",
+	" Sea,5,1710;Unquiet Ocean,Red Reef,4,1710;Unquiet Ocean,Anglerfish's Light,4,1710;Unquiet Ocean,Bay of Elidinis,5,1710;Unquiet Ocean,Pearl Bank,4,1710;Unquiet Ocean,The Lonely Sea,",
 	'4,1710;Unquiet Ocean,Tortugan Sea,5,2880;Unquiet Ocean,Turtle Belt,5,1990;Unquiet Ocean,Sea of Shells,5,2880;Shrouded Ocean,Fortis Bay,5,1710;Shrouded Ocean,Aureum Coast,4,1710;Shr',
 	"ouded Ocean,Wyrm's Waters,5,1710;Shrouded Ocean,The Skullhorde,4,1710;Shrouded Ocean,Western Gate,5,1710;Shrouded Ocean,Sapphire Sea,5,1710;Shrouded Ocean,Breakbone Strait,4,1990;S",
 	'hrouded Ocean,Backwater,6,1990;Shrouded Ocean,Zul-Egil,4,1990;Shrouded Ocean,Mythic Sea,4,4430;Shrouded Ocean,Soul Bay,5,6710;Shrouded Ocean,Barracuda Belt,6,6710;Shrouded Ocean,Th',
@@ -231,13 +231,13 @@ export function getSeaChartingCompletionKey(bonus: SeaChartingCompletionBonus) {
 }
 
 function taskMatchesCompletionBonus(task: SeaChartingTask, bonus: SeaChartingCompletionBonus) {
-	if (bonus.ocean !== 'Bonus charts') return task.sea === bonus.sea;
+	if (bonus.ocean !== 'Bonus charts') return task.ocean === bonus.ocean && task.sea === bonus.sea;
 	if (task.ocean !== 'Bonus charts') return false;
 	if (bonus.sea === 'Bonus Drinks') return task.type === 'Crate';
 	if (bonus.sea === 'Bonus Dives') return task.type === 'Diving';
 	if (bonus.sea === 'Bonus Weather') return task.type === 'Weather';
 	if (bonus.sea === 'Bonus Currents') {
-		return task.type !== 'Crate' && task.type !== 'Diving' && task.type !== 'Weather';
+		return task.type === 'Current';
 	}
 	return false;
 }

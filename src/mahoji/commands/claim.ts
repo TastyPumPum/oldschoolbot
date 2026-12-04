@@ -4,7 +4,7 @@ import { stringMatches } from '@oldschoolgg/toolkit';
 import { Bank, Items } from 'oldschooljs';
 
 import { MessageBuilder } from '@/discord/MessageBuilder.js';
-import { BitField, BOT_TYPE, BSO_MAX_TOTAL_LEVEL, Channel } from '@/lib/constants.js';
+import { BitField, BOT_TYPE, BSO_MAX_TOTAL_LEVEL, Channel, MAX_TOTAL_LEVEL } from '@/lib/constants.js';
 import { calcCLDetails } from '@/lib/data/Collections.js';
 import { HolidayItems } from '@/lib/data/holidayItems.js';
 import { QuestID } from '@/lib/minions/data/quests.js';
@@ -29,7 +29,10 @@ const claimables = [
 		name: 'Free T1 Perks',
 		hasRequirement: async (user: MUser): Promise<true | string> => {
 			const roboChimpUser = await Cache.getRoboChimpUser(user.id);
-			if (roboChimpUser.osb_total_level === 2277 && roboChimpUser.bso_total_level === BSO_MAX_TOTAL_LEVEL) {
+			if (
+				roboChimpUser.osb_total_level === MAX_TOTAL_LEVEL &&
+				roboChimpUser.bso_total_level === BSO_MAX_TOTAL_LEVEL
+			) {
 				return true;
 			}
 			return 'You need to be maxed in both bots (OSB and BSO) to claim this.';

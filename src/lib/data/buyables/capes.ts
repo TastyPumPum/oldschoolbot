@@ -1,5 +1,6 @@
 import { Bank } from 'oldschooljs';
 
+import { MAX_TOTAL_LEVEL } from '@/lib/constants.js';
 import type { Buyable } from '@/lib/data/buyables/buyables.js';
 import { MAX_QP } from '@/lib/minions/data/quests.js';
 import { musicCapeRequirements } from '@/lib/musicCape.js';
@@ -139,7 +140,7 @@ export const capeBuyables: Buyable[] = [
 		}),
 		gpCost: 2_277_000,
 		customReq: async user => {
-			if (user.totalLevel < 2277) {
+			if (user.totalLevel < MAX_TOTAL_LEVEL) {
 				return [false, "You can't buy this because you aren't maxed!"];
 			}
 			return [true];

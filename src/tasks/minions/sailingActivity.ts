@@ -18,11 +18,7 @@ import {
 	setBarracudaTrialProgress
 } from '@/lib/skilling/skills/sailing/barracudaTrials.js';
 import { rollOceanEncounters } from '@/lib/skilling/skills/sailing/encounters.js';
-import {
-	addStoredSalvage,
-	SalvagingShipwreckById,
-	type SalvagingShipwreckId
-} from '@/lib/skilling/skills/sailing/salvaging.js';
+import { SalvagingShipwreckById, type SalvagingShipwreckId } from '@/lib/skilling/skills/sailing/salvaging.js';
 import {
 	getSeaChartingCompletionBonusesForTask,
 	getSeaChartingCompletionGroupTasks,
@@ -32,13 +28,12 @@ import {
 	seaChartingTaskXP
 } from '@/lib/skilling/skills/sailing/seaCharting.js';
 import {
+	addShipSalvage,
 	getBarracudaTrialsProgress,
 	getClaimedChartingCompletionBonuses,
 	getClamItem,
 	getCompletedChartingTaskIds,
 	getOrCreateUserShip,
-	getStoredSalvage,
-	updateConfiguredShip,
 	updateUpgradesBank
 } from '@/lib/skilling/skills/sailing/ship.js';
 import {
@@ -186,8 +181,7 @@ export const sailingTask: MinionTask = {
 					const completionKey = getSeaChartingCompletionKey(bonus);
 					if (claimedCompletionBonuses.has(completionKey)) continue;
 					const groupTasks = getSeaChartingCompletionGroupTasks(bonus);
-					const completedCount = groupTasks.filter(t => nextCompletedTaskIds.has(t.id)).length;
-					if (completedCount < Math.min(bonus.taskCount, groupTasks.length)) continue;
+					if (groupTasks.length === 0 || !groupTasks.every(t => nextCompletedTaskIds.has(t.id))) continue;
 					xpReceived += bonus.xp;
 					claimedCompletionBonuses.add(completionKey);
 					completedBonusMessages.push(`${bonus.sea}: ${bonus.xp} XP`);
@@ -405,7 +399,6 @@ export const sailingTask: MinionTask = {
 				throw new Error(`Unknown salvaging shipwreck: ${data.variant}`);
 			}
 
-			const shipState = await getOrCreateUserShip(user.id);
 			const salvageQuantity = quantity * shipwreck.salvagePerAction;
 			const salvageXP = Math.floor(salvageQuantity * shipwreck.salvagingXP);
 			const loot = new Bank();
@@ -435,12 +428,7 @@ export const sailingTask: MinionTask = {
 					);
 				}
 			} else {
-				const nextSalvage = addStoredSalvage(
-					getStoredSalvage(shipState, data.ship.shipType),
-					shipwreck.id,
-					salvageQuantity
-				);
-				await updateConfiguredShip(user.id, data.ship.shipType, { salvage: nextSalvage });
+				await addShipSalvage(user.id, data.ship.shipType, shipwreck.id, salvageQuantity);
 			}
 			const passiveActions = await applyPassiveSailingActions({ user, data, loot, rng });
 			const xpRes = await user.addXP({
