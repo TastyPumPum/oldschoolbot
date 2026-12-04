@@ -1,5 +1,5 @@
 import { sumArr, Time } from '@oldschoolgg/toolkit';
-import { Bank } from 'oldschooljs';
+import { Bank, EItem } from 'oldschooljs';
 
 import type { Skills } from '@/lib/types/index.js';
 
@@ -37,10 +37,11 @@ export enum QuestID {
 	ShadowsOfCustodia = 17,
 	TutorialIsland = 18,
 	AKingdomDivided = 19,
-	Pandemonium = 20,
-	PryingTimes = 21,
-	CurrentAffairs = 22,
-	TroubledTortugans = 23
+	TheIdesOfMilk = 20,
+	Pandemonium = 21,
+	PryingTimes = 22,
+	CurrentAffairs = 23,
+	TroubledTortugans = 24
 }
 
 export const quests: Quest[] = [
@@ -563,6 +564,19 @@ export const quests: Quest[] = [
 		calcTime: (user: MUser) => {
 			let duration = Time.Minute * 13;
 			if (user.combatLevel < 50) {
+				duration += Time.Minute * 5;
+			}
+			return duration;
+		}
+	},
+	{
+		id: QuestID.TheIdesOfMilk,
+		qp: 1,
+		name: 'The Ides of Milk',
+		rewards: new Bank().add('Cowbell amulet').add(EItem.MAGIC_LAMP).freeze(),
+		calcTime: (user: MUser) => {
+			let duration = Time.Minute * 2;
+			if (user.combatLevel < 15) {
 				duration += Time.Minute * 5;
 			}
 			return duration;

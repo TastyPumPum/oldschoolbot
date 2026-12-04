@@ -1,3 +1,4 @@
+import { CollectionLog } from '@oldschoolgg/collectionlog';
 import { calcWhatPercent, notEmpty, stringMatches, sumArr, uniqueArr } from '@oldschoolgg/toolkit';
 import {
 	Bank,
@@ -26,6 +27,7 @@ import {
 	barrowsChestCL,
 	boatPaintCL,
 	brimhavenAgilityArenaCL,
+	brutusCL,
 	bryophytaCL,
 	callistoCL,
 	camdozaalCL,
@@ -88,6 +90,7 @@ import {
 	lastManStandingCL,
 	magicTrainingArenaCL,
 	mahoganyHomesCL,
+	masteringMixologyCL,
 	miscellaneousCL,
 	monkeyBackpacksCL,
 	motherlodeMineCL,
@@ -209,6 +212,17 @@ export const allCollectionLogs: ICollection = {
 				kcActivity: Monsters.Barrows.name,
 				items: barrowsChestCL,
 				fmtProg: kcProg(Monsters.Barrows)
+			},
+			Brutus: {
+				alias: [...Monsters.Brutus.aliases, ...Monsters.DemonicBrutus.aliases],
+				kcActivity: {
+					Default: [Monsters.Brutus.name, Monsters.DemonicBrutus.name],
+					Brutus: Monsters.Brutus.name,
+					'Demonic Brutus': Monsters.DemonicBrutus.name
+				},
+				allItems: uniqueArr([...Monsters.Brutus.allItems, ...Monsters.DemonicBrutus.allItems]),
+				items: brutusCL,
+				fmtProg: kcProg(Monsters.Brutus)
 			},
 			Bryophyta: {
 				alias: Monsters.Bryophyta.aliases,
@@ -454,6 +468,12 @@ export const allCollectionLogs: ICollection = {
 				allItems: Monsters.KrilTsutsaroth.allItems,
 				items: krilTsutsarothCL,
 				fmtProg: kcProg(Monsters.KrilTsutsaroth)
+			},
+			'Moons of Peril': {
+				alias: Monsters.MoonsofPeril.aliases,
+				allItems: Monsters.MoonsofPeril.allItems,
+				items: CollectionLog.MoonsofPeril.items,
+				fmtProg: kcProg(Monsters.MoonsofPeril)
 			},
 			Nex: {
 				alias: ['nex'],
@@ -950,9 +970,11 @@ export const allCollectionLogs: ICollection = {
 				isActivity: true,
 				fmtProg: mgProg('mahogany_homes')
 			},
-			///	'Mastering Mixology': {
-			///		items: CollectionLog.MasteringMixology.items
-			///	},
+			'Mastering Mixology': {
+				items: masteringMixologyCL,
+				isActivity: true,
+				fmtProg: mgProg('mastering_mixology')
+			},
 			'Pest Control': {
 				items: pestControlCL,
 				isActivity: true,
