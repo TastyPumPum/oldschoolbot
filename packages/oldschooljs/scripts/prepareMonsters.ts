@@ -5,7 +5,6 @@ import wtf from 'wtf_wikipedia';
 
 import type { MonsterAttackType, MonsterAttribute, MonsterData, MonsterSlayerMaster } from '@/meta/monsterData.js';
 import { Monsters } from '@/simulation/monsters/index.js';
-
 import existingMonsterData from '../src/assets/monsters_data.json' with { type: 'json' };
 
 const monsterMap: { [key: string]: MonsterData } = {};

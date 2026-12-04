@@ -1345,7 +1345,7 @@
 	"426": {
 		"members": true,
 		"combatLevel": 86,
-		"hitpoints": 78,
+		"hitpoints": 76,
 		"maxHit": 10,
 		"attackType": ["stab"],
 		"attackSpeed": 4,
@@ -8060,7 +8060,7 @@
 	"5886": {
 		"members": true,
 		"combatLevel": 350,
-		"hitpoints": 400,
+		"hitpoints": 425,
 		"maxHit": 66,
 		"attackType": ["melee"],
 		"attackSpeed": 7,
@@ -8383,7 +8383,7 @@
 	"6594": {
 		"members": true,
 		"combatLevel": 101,
-		"hitpoints": 75,
+		"hitpoints": 105,
 		"maxHit": 17,
 		"attackType": ["crush"],
 		"attackSpeed": 4,
@@ -10155,7 +10155,7 @@
 	"7389": {
 		"members": true,
 		"combatLevel": 68,
-		"hitpoints": 64,
+		"hitpoints": 60,
 		"maxHit": 7,
 		"attackType": ["melee"],
 		"attackSpeed": 4,
@@ -10337,7 +10337,7 @@
 	"7394": {
 		"members": true,
 		"combatLevel": 97,
-		"hitpoints": 126,
+		"hitpoints": 125,
 		"maxHit": 7,
 		"attackType": ["melee", "magic"],
 		"attackSpeed": 4,
@@ -12092,7 +12092,7 @@
 	"8610": {
 		"members": true,
 		"combatLevel": 99,
-		"hitpoints": 130,
+		"hitpoints": 120,
 		"maxHit": 13,
 		"attackType": ["slash", "magic"],
 		"attackSpeed": 4,
@@ -12129,7 +12129,7 @@
 	"8612": {
 		"members": true,
 		"combatLevel": 192,
-		"hitpoints": 250,
+		"hitpoints": 225,
 		"maxHit": 15,
 		"attackType": ["melee", "ranged"],
 		"attackSpeed": 4,
@@ -12525,7 +12525,7 @@
 	"10398": {
 		"members": true,
 		"combatLevel": 267,
-		"hitpoints": 320,
+		"hitpoints": 290,
 		"maxHit": 28,
 		"attackType": ["melee", "magic"],
 		"attackSpeed": 4,
@@ -12562,7 +12562,7 @@
 	"10400": {
 		"members": true,
 		"combatLevel": 386,
-		"hitpoints": 630,
+		"hitpoints": 590,
 		"maxHit": 35,
 		"attackType": ["melee", "ranged"],
 		"attackSpeed": 4,
@@ -12673,7 +12673,7 @@
 	"10689": {
 		"members": true,
 		"combatLevel": 70,
-		"hitpoints": 94,
+		"hitpoints": 71,
 		"maxHit": 10,
 		"attackType": ["crush"],
 		"attackSpeed": 5,
@@ -13067,7 +13067,7 @@
 	"12191": {
 		"members": true,
 		"combatLevel": 758,
-		"hitpoints": 440,
+		"hitpoints": 485,
 		"maxHit": 56,
 		"attackType": ["melee", "magic"],
 		"attackSpeed": 5,
@@ -13104,7 +13104,7 @@
 	"12192": {
 		"members": true,
 		"combatLevel": 758,
-		"hitpoints": 440,
+		"hitpoints": 485,
 		"maxHit": 56,
 		"attackType": ["melee", "magic"],
 		"attackSpeed": 5,
@@ -13141,7 +13141,7 @@
 	"12204": {
 		"members": true,
 		"combatLevel": 791,
-		"hitpoints": 2700,
+		"hitpoints": 900,
 		"maxHit": 57,
 		"attackSpeed": 10,
 		"aggressive": true,
@@ -13176,7 +13176,7 @@
 	"12205": {
 		"members": true,
 		"combatLevel": 791,
-		"hitpoints": 2700,
+		"hitpoints": 900,
 		"maxHit": 57,
 		"attackSpeed": 10,
 		"aggressive": true,
@@ -13211,7 +13211,7 @@
 	"12214": {
 		"members": true,
 		"combatLevel": 798,
-		"hitpoints": 2700,
+		"hitpoints": 900,
 		"maxHit": 86,
 		"attackType": ["melee", "ranged", "magic"],
 		"attackSpeed": null,
@@ -13247,7 +13247,7 @@
 	"12215": {
 		"members": true,
 		"combatLevel": 798,
-		"hitpoints": 2700,
+		"hitpoints": 900,
 		"maxHit": 86,
 		"attackType": ["melee", "ranged", "magic"],
 		"attackSpeed": null,
@@ -13283,7 +13283,7 @@
 	"12223": {
 		"members": true,
 		"combatLevel": 784,
-		"hitpoints": 1400,
+		"hitpoints": 700,
 		"maxHit": null,
 		"attackType": ["slash"],
 		"attackSpeed": 5,
@@ -13319,7 +13319,7 @@
 	"12224": {
 		"members": true,
 		"combatLevel": 784,
-		"hitpoints": 1400,
+		"hitpoints": 700,
 		"maxHit": null,
 		"attackType": ["slash"],
 		"attackSpeed": 5,
@@ -13464,7 +13464,7 @@
 	"12720": {
 		"members": true,
 		"combatLevel": 85,
-		"hitpoints": 85,
+		"hitpoints": 75,
 		"maxHit": 8,
 		"attackType": ["crush"],
 		"attackSpeed": 4,
@@ -14186,7 +14186,7 @@
 	"15627": {
 		"members": false,
 		"combatLevel": 30,
-		"hitpoints": 60,
+		"hitpoints": 58,
 		"maxHit": 3,
 		"attackType": ["crush"],
 		"attackSpeed": 5,
