@@ -1,9 +1,12 @@
 import { writeFileSync } from 'node:fs';
 import { omitBy } from 'remeda';
-import * as wtf from 'wtf_wikipedia';
+// @ts-expect-error
+import wtf from 'wtf_wikipedia';
 
 import type { MonsterAttackType, MonsterAttribute, MonsterData, MonsterSlayerMaster } from '@/meta/monsterData.js';
 import { Monsters } from '@/simulation/monsters/index.js';
+
+import existingMonsterData from '../src/assets/monsters_data.json' with { type: 'json' };
 
 const monsterMap: { [key: string]: MonsterData } = {};
 
@@ -82,10 +85,10 @@ const transformData = (data: any): MonsterData => {
 		drange,
 		attributes
 	} = data;
-	attributes ??= [];
-	if (!Array.isArray(attributes)) {
-		attributes = [attributes];
-	}
+	attributes = (Array.isArray(attributes) ? attributes : [attributes ?? ''])
+		.flatMap((attribute: string) => attribute.split(','))
+		.map((attribute: string) => attribute.trim().toLowerCase())
+		.filter(Boolean);
 
 	const attackSpeed = data['attack speed'] ?? data['attack speed1'] ?? data['attack speed2'] ?? null;
 
@@ -95,13 +98,14 @@ const transformData = (data: any): MonsterData => {
 	return {
 		members: members?.toLowerCase() === 'yes',
 		combatLevel,
-		hitpoints,
+		hitpoints: Number(hitpoints),
+		maxHit: Number.parseInt(data['max hit'], 10) || undefined,
 		attackType: attackStyle?.toLowerCase().split(', '),
 		attackSpeed: attackSpeed === 'No' ? null : Number(attackSpeed),
 		aggressive: aggressive?.toLowerCase() === 'yes',
 		poisonous: poisonous?.toLowerCase().includes('yes'),
-		immuneToPoison: immunepoison?.toLowerCase() === 'yes',
-		immuneToVenom: immunevenom?.toLowerCase() === 'yes',
+		immuneToPoison: immunepoison?.toLowerCase() === 'yes' || Number(data.poisonresistance) >= 100,
+		immuneToVenom: immunevenom?.toLowerCase() === 'yes' || Number(data.venomresistance) >= 100,
 		attributes: attributes,
 		category: cat?.toLowerCase().split(', '),
 		attackLevel: Number(att ?? 0),
@@ -118,14 +122,14 @@ const transformData = (data: any): MonsterData => {
 		defenceSlash: Number(dslash ?? 0),
 		defenceCrush: Number(dcrush ?? 0),
 		defenceMagic: Number(dmagic ?? 0),
-		defenceRanged: Number(drange ?? 0),
+		defenceRanged: Number(drange ?? data.dstandard ?? 0),
 		attackAccuracy: 0,
 		meleeStrength: 0,
 		rangedStrength: 0,
 		magicDamage: 0,
-		isSlayerMonster: !!slaylvl,
-		slayerLevelRequired: slaylvl,
-		slayerXP: slayxp,
+		isSlayerMonster: Boolean(slaylvl || assignedby),
+		slayerLevelRequired: Number(slaylvl) || (assignedby ? 1 : 0),
+		slayerXP: Number(slayxp) || 0,
 		assignableSlayerMasters: assignedby?.split(',').map((master: string) => master.trim().toLowerCase())
 	};
 };
@@ -202,21 +206,35 @@ export default async function prepareMonsters(): Promise<void> {
 	monsterMap[12_205] = { ...monsterMap[12_204] };
 	monsterMap[12_224] = { ...monsterMap[12_223] };
 
-	for (const mon of Object.values(Monsters).filter(
-		mon => !Object.keys(monsterMap).find(i => i === mon.id.toString()) && mon.table //mon.table check ignores pickpocket npcs
-	)) {
+	for (const mon of Monsters.values) {
+		if (monsterMap[mon.id]) continue;
+		if (!('table' in mon) || !mon.table) {
+			if (mon.data) monsterMap[mon.id] = mon.data;
+			continue;
+		}
 		console.log(`Preparing ${mon.name} manually`);
-		monsterMap[mon.id] = transformData(mon);
-		const doc = await wtf.fetch(`https://oldschool.runescape.wiki/${mon.name.toLowerCase().replace(/ /g, '_')}`);
+		const query = `bucket('infobox_monster').select('page_name').where('id','${mon.id}').run()`;
+		const response = await fetch(
+			`https://oldschool.runescape.wiki/api.php?action=bucket&query=${encodeURIComponent(query)}&format=json`
+		);
+		if (!response.ok) throw new Error(`Failed to look up ${mon.name}: ${response.statusText}`);
+		const lookup = (await response.json()) as { bucket?: { page_name: string }[]; error?: string };
+		if (lookup.error) throw new Error(`Failed to look up ${mon.name}: ${lookup.error}`);
+		const pageName = lookup.bucket?.[0]?.page_name;
+		if (!pageName && mon.data) {
+			console.warn(`No Wiki page for ${mon.name} (${mon.id}), preserving existing metadata.`);
+			monsterMap[mon.id] = mon.data;
+			continue;
+		}
+		const doc = await wtf.fetch(pageName ?? mon.name, { domain: 'oldschool.runescape.wiki' });
 		const json = (Array.isArray(doc) ? doc[0] : doc)?.json() as { sections: any[] };
 		if (!json) {
-			console.error(`Failed to fetch ${mon.name}`);
-			continue;
+			throw new Error(`Failed to fetch ${mon.name}. Monster data has not been written.`);
 		}
 		const sections = json.sections
 			.map(s => s.infoboxes)
 			.flat(100)
-			.filter(s => s && Boolean(s.name) && (Boolean(s.examine) || Boolean(s.examine1)))
+			.filter(s => s && (s.name || s.name1) && (s.examine || s.examine1))
 			.map(s =>
 				omitBy(s, (_value, key) =>
 					['version', 'image', 'release', 'examine', 'update'].some(str => key.startsWith(str))
@@ -225,27 +243,43 @@ export default async function prepareMonsters(): Promise<void> {
 		for (let i = 0; i < sections.length; i++) {
 			const section = sections[i];
 			const allIDs: string[] = [];
+			let variant: string | undefined;
 			for (const [key, val] of Object.entries(section) as any[]) {
-				if (key.startsWith('id') && key.length !== 2) {
-					allIDs.push(val.text);
-					continue;
+				const value = val.number ?? val.text ?? val;
+				section[key] = value;
+				if (/^id\d*$/.test(key)) {
+					const ids = String(value)
+						.split(',')
+						.map(id => id.trim());
+					allIDs.push(...ids);
+					if (ids.includes(mon.id.toString())) variant = key.slice(2);
 				}
-				section[key] = val.number ?? val.text ?? val;
 			}
-			section.allIDs = allIDs
-				.map(idOrIdArr => (idOrIdArr.includes(',') ? idOrIdArr.split(',') : idOrIdArr))
-				.flat(100)
-				.map(id => Number(id.trim()))
-				.sort((a, b) => a - b);
+			if (variant) {
+				for (const [key, value] of Object.entries(section)) {
+					const match = key.match(/^(.*\D)(\d+)$/);
+					if (match?.[2] === variant) section[match[1]] = value;
+				}
+			}
+			section.name ??= section.name1;
+			section.allIDs = allIDs.map(Number);
 		}
-		const parsed = transformData(
-			sections.find(s => s.name.toLowerCase() === mon.name.toLowerCase()) ?? sections[0]
-		);
+		const infobox =
+			sections.find(s => s.allIDs.includes(mon.id)) ??
+			sections.find(s => s.name?.toLowerCase() === mon.name.toLowerCase()) ??
+			sections[0];
+		if (!infobox) {
+			throw new Error(`Missing monster infobox for ${mon.name}. Monster data has not been written.`);
+		}
+		const parsed = transformData(infobox);
+		if (!Number.isFinite(parsed.hitpoints) || !parsed.hitpoints || !Number.isFinite(parsed.combatLevel)) {
+			throw new Error(`Invalid monster stats for ${mon.name}. Monster data has not been written.`);
+		}
 		monsterMap[mon.id] = parsed;
 	}
 
 	const lintedJSON = JSON.stringify(
-		monsterMap,
+		{ ...existingMonsterData, ...monsterMap },
 		(_key, value) => {
 			if (Array.isArray(value)) {
 				return JSON.stringify(value).replace(/,/g, ', ');
