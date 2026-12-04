@@ -2,6 +2,7 @@ import { Time } from '@oldschoolgg/toolkit';
 import { Bank, Items } from 'oldschooljs';
 import { describe, expect, test } from 'vitest';
 
+import { QuestID } from '@/lib/minions/data/quests.js';
 import { BarracudaTrialById, getTempleIronmanTrialXPHour } from '@/lib/skilling/skills/sailing/barracudaTrials.js';
 import { rollOceanEncounters } from '@/lib/skilling/skills/sailing/encounters.js';
 import { SailingFacilitiesById } from '@/lib/skilling/skills/sailing/facilities.js';
@@ -31,7 +32,7 @@ describe('Sailing', () => {
 	test('Charting enforces mandatory boats, not recommended boats', () => {
 		const user = {
 			skillsAsLevels: { sailing: 99 },
-			user: { finished_quest_ids: [19, 20, 21, 22] },
+			user: { finished_quest_ids: [QuestID.PryingTimes, QuestID.CurrentAffairs] },
 			owns: () => true
 		} as unknown as MUser;
 		for (const id of [210, 261]) {
