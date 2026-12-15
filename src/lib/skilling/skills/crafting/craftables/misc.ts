@@ -186,6 +186,22 @@ const Misc: Craftable[] = [
 		tickRate: 3
 	},
 	{
+		name: 'Linen yarn',
+		id: itemID('Linen yarn'),
+		level: 12,
+		xp: 16,
+		inputItems: new Bank({ Flax: 1 }),
+		tickRate: 3
+	},
+	{
+		name: 'Bolt of linen',
+		id: itemID('Bolt of linen'),
+		level: 12,
+		xp: 20,
+		inputItems: new Bank({ 'Linen yarn': 2 }),
+		tickRate: 3
+	},
+	{
 		name: 'Crossbow string',
 		id: itemID('Crossbow string'),
 		level: 10,

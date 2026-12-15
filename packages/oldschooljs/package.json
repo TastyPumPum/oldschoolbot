@@ -19,6 +19,7 @@
 		"test:types": "concurrently \"tsc --noEmit -p test\" \"tsc -p . --noEmit\"",
 		"test:unit": "vitest run",
 		"generate": "tsx --tsconfig scripts/tsconfig.json scripts/prepare && tsx --tsconfig scripts/tsconfig.json scripts/itemsPostProcess.ts",
+		"generate:monsters": "tsx --tsconfig scripts/tsconfig.json scripts/generateMonsters.ts && tsx --tsconfig scripts/tsconfig.json scripts/monstersPostProcess.ts",
 		"enum": "tsx --tsconfig scripts/tsconfig.json scripts/enum.ts",
 		"build": "tsdown"
 	},
